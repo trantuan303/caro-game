@@ -1,0 +1,238 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Caro Game</title>
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: linear-gradient(135deg,#74ebd5,#ACB6E5);
+            text-align: center;
+        }
+
+        .container {
+            margin-top: 30px;
+        }
+
+        h1 {
+            color: white;
+        }
+
+        .controls {
+            margin: 15px;
+        }
+
+        select, button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 10px;
+            margin: 5px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button {
+            background: #4CAF50;
+            color: white;
+        }
+
+            button:hover {
+                background: #45a049;
+            }
+
+        #board {
+            display: grid;
+            margin: 20px auto;
+            gap: 8px;
+            width: 420px;
+            height: 420px;
+        }
+
+        .cell {
+            background: white;
+            border-radius: 15px;
+            font-size: 32px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+            .cell:hover {
+                background: #f1f1f1;
+            }
+
+        .win {
+            background: gold !important;
+        }
+
+        #status {
+            font-size: 20px;
+            color: white;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <h1>🎮 Cờ Caro</h1>
+
+        <div class="controls">
+            <select id="size">
+                <option value="3">3x3</option>
+                <option value="4">4x4</option>
+                <option value="5">5x5</option>
+            </select>
+
+            <button onclick="startGame()">Bắt đầu</button>
+            <button onclick="resetGame()">Reset</button>
+        </div>
+
+        <div id="status"></div>
+        <div id="board"></div>
+    </div>
+
+    <script>
+        let isX = true;
+        let gameOver = false;
+        let size = 3;
+
+        function startGame() {
+            size = parseInt(document.getElementById("size").value);
+            createBoard(size);
+            isX = true;
+            gameOver = false;
+            document.getElementById("status").innerText = "";
+        }
+
+        function createBoard(n) {
+            let board = document.getElementById("board");
+            board.innerHTML = "";
+
+            board.style.gridTemplateColumns = `repeat(${n}, 1fr)`;
+            board.style.gridTemplateRows = `repeat(${n}, 1fr)`;
+
+            for (let i = 0; i < n * n; i++) {
+                let btn = document.createElement("div");
+                btn.className = "cell";
+
+                btn.onclick = function () {
+                    clickCell(btn);
+                };
+
+                board.appendChild(btn);
+            }
+        }
+
+        function clickCell(btn) {
+            if (gameOver || btn.innerHTML !== "") return;
+
+            btn.innerHTML = isX ? "X" : "O";
+            btn.style.color = isX ? "#2196F3" : "#E91E63";
+
+            checkWin();
+            checkDraw();
+
+            isX = !isX;
+        }
+
+        function checkWin() {
+            let cells = document.querySelectorAll(".cell");
+
+            let grid = [];
+            for (let i = 0; i < size; i++) {
+                grid[i] = [];
+                for (let j = 0; j < size; j++) {
+                    grid[i][j] = cells[i * size + j];
+                }
+            }
+
+            // hàng
+            for (let i = 0; i < size; i++) {
+                let f = grid[i][0].innerHTML;
+                if (f === "") continue;
+
+                let win = true;
+                for (let j = 1; j < size; j++) {
+                    if (grid[i][j].innerHTML !== f) { win = false; break; }
+                }
+
+                if (win) {
+                    for (let j = 0; j < size; j++) grid[i][j].classList.add("win");
+                    endGame(f);
+                    return;
+                }
+            }
+
+            // cột
+            for (let j = 0; j < size; j++) {
+                let f = grid[0][j].innerHTML;
+                if (f === "") continue;
+
+                let win = true;
+                for (let i = 1; i < size; i++) {
+                    if (grid[i][j].innerHTML !== f) { win = false; break; }
+                }
+
+                if (win) {
+                    for (let i = 0; i < size; i++) grid[i][j].classList.add("win");
+                    endGame(f);
+                    return;
+                }
+            }
+
+            // chéo
+            let f1 = grid[0][0].innerHTML;
+            if (f1 !== "") {
+                let win = true;
+                for (let i = 1; i < size; i++) {
+                    if (grid[i][i].innerHTML !== f1) { win = false; break; }
+                }
+                if (win) {
+                    for (let i = 0; i < size; i++) grid[i][i].classList.add("win");
+                    endGame(f1);
+                    return;
+                }
+            }
+
+            let f2 = grid[0][size - 1].innerHTML;
+            if (f2 !== "") {
+                let win = true;
+                for (let i = 1; i < size; i++) {
+                    if (grid[i][size - 1 - i].innerHTML !== f2) { win = false; break; }
+                }
+                if (win) {
+                    for (let i = 0; i < size; i++) grid[i][size - 1 - i].classList.add("win");
+                    endGame(f2);
+                    return;
+                }
+            }
+        }
+
+        function endGame(w) {
+            document.getElementById("status").innerText = w + " thắng!";
+            gameOver = true;
+        }
+
+        function checkDraw() {
+            let cells = document.querySelectorAll(".cell");
+            for (let c of cells) {
+                if (c.innerHTML === "") return;
+            }
+            document.getElementById("status").innerText = "Hòa!";
+            gameOver = true;
+        }
+
+        function resetGame() {
+            createBoard(size);
+            isX = true;
+            gameOver = false;
+            document.getElementById("status").innerText = "";
+        }
+    </script>
+
+</body>
+</html>
